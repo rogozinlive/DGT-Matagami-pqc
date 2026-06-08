@@ -35,6 +35,7 @@ DGT_NET_MAP = "dgt.net.map"
 NET_NEST_NM = "dgt.net.nest"
 CERT_SRC_NM = 'certificate.json'
 CERT_NM     = 'certificate.pem' 
+PQC_CRYPTO_BACKENDS = ('pqc', 'hybrid-pqc', 'pqc-hybrid')
 
 def add_node_parser(subparsers, parent_parser):
     """Adds subparser command and flags for 'keygen' command.
@@ -81,7 +82,7 @@ def add_node_parser(subparsers, parent_parser):
     parser.add_argument(                 
         '-cb', '--crypto_back',               
         type=str,                             
-        help='Specify a crypto back',         
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')                                                                     
 
     parser.add_argument(
@@ -218,13 +219,19 @@ def do_node(args):
                     copy_file(src,dst)
                 fcrt = os.path.join(dname, CERT_NM)
                 if not os.path.isfile(fcrt):
-                    # create certificate
-                    signer = _read_signer(os.path.join(dname, "validator.priv"),backend=args.crypto_back)
-                    cert_src_fnm = os.path.join(PROJ_ETC,CERT_SRC_NM)
-                    info = get_cert_proto(cert_src_fnm)  
-                    cert = signer.context.create_x509_certificate(info,signer.private_key,after=10)                                                                                                                     
-                    with open(fcrt, "wb") as f:                                                                                                                                               
-                        f.write(cert)                                                                                                                                                               
+                    if args.crypto_back in PQC_CRYPTO_BACKENDS:
+                        print("Skip X.509 certificate generation for "
+                              "PQC backend={}; PQC node identity is "
+                              "carried by validator.pub".format(
+                                  args.crypto_back))
+                    else:
+                        # create certificate
+                        signer = _read_signer(os.path.join(dname, "validator.priv"),backend=args.crypto_back)
+                        cert_src_fnm = os.path.join(PROJ_ETC,CERT_SRC_NM)
+                        info = get_cert_proto(cert_src_fnm)  
+                        cert = signer.context.create_x509_certificate(info,signer.private_key,after=10)                                                                                                                     
+                        with open(fcrt, "wb") as f:                                                                                                                                               
+                            f.write(cert)                                                                                                                                                               
 
 
 

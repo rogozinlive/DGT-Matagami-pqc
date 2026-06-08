@@ -56,7 +56,7 @@ def add_keygen_parser(subparsers, parent_parser):
     parser.add_argument(                 
         '-cb', '--crypto_back',               
         type=str,                             
-        help='Specify a crypto back',         
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='openssl')  
 
 
@@ -162,7 +162,8 @@ def _read_signer(key_filename,backend='bitcoin'):
     try:
         private_key = context.from_hex(signing_key)
     except ParseError as e:
-        raise CliException(f'Unable to read /{crypto}/ key in file={filename}: {e}')
+        raise CliException(
+            f'Unable to read /{backend}/ key in file={filename}: {e}')
 
 
     crypto_factory = CryptoFactory(context)

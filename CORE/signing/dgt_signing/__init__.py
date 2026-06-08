@@ -17,9 +17,6 @@ from dgt_signing.core import NoSuchAlgorithmError
 from dgt_signing.core import ParseError
 from dgt_signing.core import SigningError
 
-from dgt_signing.secp256k1 import Secp256k1Context
-from dgt_signing.open_crypto import OpenCryptoContext
-
 DGT_CRYPTO_NM = 'dgt.crypto'
 DGT_CRYPTO_ALG_NM = 'dgt.crypto.alg'
 
@@ -114,14 +111,22 @@ def create_context(algorithm_name,backend='bitcoin'):
     Raises:
         NoSuchAlgorithmError if the algorithm is unknown
     """
-    if CRYPTO_BACK != '':
+    if CRYPTO_BACK is not None and CRYPTO_BACK != '':
         backend = CRYPTO_BACK
     if backend == 'bitcoin':
         # old version
         if algorithm_name == 'secp256k1':
+            from dgt_signing.secp256k1 import Secp256k1Context
             return Secp256k1Context()
     elif backend == 'openssl':
         # openssl version
+        from dgt_signing.open_crypto import OpenCryptoContext
         return OpenCryptoContext(algorithm=algorithm_name)
+    elif backend == 'pqc':
+        from dgt_signing.pqc import PQCContext
+        return PQCContext(algorithm=algorithm_name)
+    elif backend in ('hybrid-pqc', 'pqc-hybrid'):
+        from dgt_signing.pqc import HybridPQCContext
+        return HybridPQCContext(pqc_algorithm=algorithm_name)
 
     raise NoSuchAlgorithmError(f"no such algorithm: {algorithm_name} for backend={backend}")

@@ -1192,15 +1192,23 @@ class RouteHandler:
 
     @staticmethod
     def _validate_id(resource_id):
-        """Confirms a header_signature is 128 hex characters, raising an
-        ApiError if not. 
+        """Confirms a header_signature is a bounded hex string, raising an
+        ApiError if not. Different crypto backends produce different lengths.
+
+        Upper bound 20000 hex chars (~10000 bytes) covers the largest signature
+        envelopes we currently emit: ML-DSA-87 (~9254 hex), Falcon-1024
+        (~2560 hex), and SLH-DSA-SHA2-128s (~15712 hex). Classical secp256k1
+        sigs (~128 hex) and OpenSSL DER (~140 hex) fit well below. Tighten if
+        a smaller backend-specific cap is needed; expand if SLH-DSA-256 or
+        similar large variants are enabled.
+
         openssl
         3045022100b79236d5329cd195e3d7cde7b232efd5a4641bb8a544da851cdf13f520788b1e022055a6ced8d6a2f583a21de592e1b1723c78ef6096ca92d277adf48b7cfb47c7c5
         3044022020b5c1e3c42e3bdd57f318dd5342160d27545b3d2eaadce57d2e0b98632245d702200e081cef2fd1e816806e9e459137678dc7979150868ed7ebf29e7f87d5c87e8f
         bitcoin
         601b7dfd07f0a795ca0fa93ccc599b7ccd06fdd550d951ae89f7bad9365316b851ef1371ffbccd2776f5025326347067a993b30b792a8583f0c961a1f10ba883
         """
-        if not re.fullmatch('[0-9a-f]{,148}', resource_id): # for bitcoin re.fullmatch('[0-9a-f]{128}'
+        if not re.fullmatch('[0-9a-f]{1,20000}', resource_id):
             raise errors.InvalidResourceId(resource_id)
 
     @staticmethod

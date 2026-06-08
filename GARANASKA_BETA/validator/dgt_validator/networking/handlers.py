@@ -404,7 +404,7 @@ class AuthorizationChallengeSubmitHandler(Handler):
 
         context = create_context('secp256k1')
         try:
-            public_key = context.from_hex(auth_challenge_submit.public_key)
+            public_key = context.pub_from_hex(auth_challenge_submit.public_key)
         except ParseError:
             LOGGER.warning('Authorization Challenge Request cannot be verified. Invalid public key %s',
                            auth_challenge_submit.public_key)

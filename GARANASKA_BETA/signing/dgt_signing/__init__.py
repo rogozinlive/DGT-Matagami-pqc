@@ -17,16 +17,13 @@ from dgt_signing.core import NoSuchAlgorithmError
 from dgt_signing.core import ParseError
 from dgt_signing.core import SigningError
 
-from dgt_signing.secp256k1 import Secp256k1Context
-from dgt_signing.open_crypto import OpenCryptoContext
-
-from sha3 import keccak_256
 import hashlib
 
 DGT_CRYPTO_NM = 'dgt.crypto'
 DGT_CRYPTO_ALG_NM = 'dgt.crypto.alg'
 DGT_ADDR_PREF = "0x"
 def key_to_dgt_addr(hex_str,pref=DGT_ADDR_PREF,lng=20):                                        
+    from sha3 import keccak_256
     a =  keccak_256(hex_str.encode()).digest()[-lng:].hex()                              
     h = hashlib.sha256()                                                                 
     h.update(a.encode())                                                                 
@@ -46,6 +43,7 @@ def check_dgt_addr(addr,pref="0x"):
     return crc[0:4] == crc0  and pref == addr[0:2]                                          
 
 def checksum_encode(addr): # Takes a 20-byte binary address as input
+    from sha3 import keccak_256
     hex_addr = addr[2:].hex()
     print('addr',addr[2:],hex_addr)
     hashed_address = keccak_256(addr[2:]).digest().hex() #addr.hex()
@@ -185,7 +183,7 @@ def create_context(algorithm_name,backend='bitcoin'):
         NoSuchAlgorithmError if the algorithm is unknown
     """
     #print(f">>CREATE_CONTEXT:: backend={backend}")
-    if CRYPTO_BACK != '' and CRYPTO_BACK is not None:
+    if CRYPTO_BACK is not None and CRYPTO_BACK != '':
         backend = CRYPTO_BACK
     #if backend is None:
 
@@ -193,9 +191,17 @@ def create_context(algorithm_name,backend='bitcoin'):
     if backend == 'bitcoin':
         # old version
         if algorithm_name == 'secp256k1':
+            from dgt_signing.secp256k1 import Secp256k1Context
             return Secp256k1Context()
     elif backend == 'openssl':
         # openssl version
+        from dgt_signing.open_crypto import OpenCryptoContext
         return OpenCryptoContext(algorithm=algorithm_name)
+    elif backend == 'pqc':
+        from dgt_signing.pqc import PQCContext
+        return PQCContext(algorithm=algorithm_name)
+    elif backend in ('hybrid-pqc', 'pqc-hybrid'):
+        from dgt_signing.pqc import HybridPQCContext
+        return HybridPQCContext(pqc_algorithm=algorithm_name)
 
     raise NoSuchAlgorithmError(f"no such algorithm: {algorithm_name} for backend={backend}")

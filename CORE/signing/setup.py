@@ -29,5 +29,10 @@ setup(
     install_requires=[
         "secp256k1",
     ],
+    extras_require={
+        "pqc": [
+            "liboqs-python",
+        ],
+    },
     data_files=[],
     entry_points={})

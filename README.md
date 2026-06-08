@@ -47,8 +47,8 @@ The architecture comprises key components to ensure integrity, security, and eff
 -	These tools offer simplified interfaces and programming libraries to access and utilize DGT's function-alities.
 8.	Security Measures:
 -	DGT incorporates robust security measures, including cryptographic algorithms, digital signatures, and encryption techniques.
--	OpenSSL with ECDSA support on the secp256k1 curve is used for cryptographic operations.
--	Cryptographic primitives are encapsulated and set at the start of the network, with plans to adopt NTRU lattice-based cryptography for quantum resistance.
+-	OpenSSL/ECDSA and bitcoin/secp256k1 remain available for classic deployments.
+-	The signing subsystem also includes experimental post-quantum backends based on liboqs: `pqc` for ML-DSA signatures and `hybrid-pqc` for secp256k1 + ML-DSA dual signatures. ML-KEM helpers are provided as the basis for a future protected channel.
 9.	Deployment:
 -	DGT offers two configurations: CORE (under Apache 2.0 license) for private network deployment and GARANASKA (AGL 3.0 license) with advanced features.
 -	GARANASKA supports the DGT-MAINNET core network and provides additional functionality for spe-cialized solutions.

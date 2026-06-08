@@ -763,7 +763,7 @@ def create_parser(prog_name):
     genesis_parser.add_argument(                
         '-cb', '--crypto_back',              
         type=str,                            
-        help='Specify a crypto back',        
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')                   
 
     # The following parser is for the `proposal` subcommand group. These
@@ -815,7 +815,7 @@ def create_parser(prog_name):
     prop_parser.add_argument(                      
         '-cb', '--crypto_back',                             
         type=str,                                  
-        help='Specify a crypto back',       
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')
     prop_parser.add_argument(                 
         '-cn', '--crypto_name',               
@@ -895,7 +895,7 @@ def create_parser(prog_name):
     vote_parser.add_argument(           
         '-cb', '--crypto_back',            
         type=str,                          
-        help='Specify a crypto back',      
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')                 
 
 

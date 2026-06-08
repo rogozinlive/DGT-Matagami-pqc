@@ -56,7 +56,7 @@ def add_keygen_parser(subparsers, parent_parser):
     parser.add_argument(                 
         '-cb', '--crypto_back',               
         type=str,                             
-        help='Specify a crypto back',         
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')                    
 
     parser.add_argument(

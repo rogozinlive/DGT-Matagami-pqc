@@ -96,7 +96,10 @@ class _ClientRequestHandler(Handler, metaclass=abc.ABCMeta):
         self._response_type = response_type
         self._status = response_proto
 
-        self._id_regex = re.compile('[0-9a-f]{,148}') # re.compile('[0-9a-f]{128}
+        # Upper bound 20000 hex chars (~10000 bytes) covers ML-DSA-87,
+        # Falcon-1024, and SLH-DSA-SHA2-128s envelopes; classical
+        # secp256k1/openssl sigs fit well below. Expand for larger SLH-DSA.
+        self._id_regex = re.compile('[0-9a-f]{1,20000}')
         self._state_root_regex = re.compile('[0-9a-f]{64}')
         self._namespace_regex = re.compile('^([0-9a-f]{2}){0,35}$')
 

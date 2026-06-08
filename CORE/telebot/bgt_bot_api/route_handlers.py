@@ -1119,10 +1119,16 @@ class RouteHandler:
 
     @staticmethod
     def _validate_id(resource_id):
-        """Confirms a header_signature is 128 hex characters, raising an
-        ApiError if not.
+        """Confirms a header_signature is a bounded hex string, raising an
+        ApiError if not. Different crypto backends produce different lengths.
+
+        Upper bound 20000 hex chars (~10000 bytes) covers ML-DSA-87 (~9254 hex),
+        Falcon-1024 (~2560 hex), and SLH-DSA-SHA2-128s (~15712 hex) signature
+        envelopes. Classical secp256k1 sigs (~128 hex) and OpenSSL DER
+        (~140 hex) fit well below. Expand if a larger SLH-DSA variant is
+        enabled.
         """
-        if not re.fullmatch('[0-9a-f]{,148}', resource_id): #'[0-9a-f]{128}'
+        if not re.fullmatch('[0-9a-f]{1,20000}', resource_id):
             raise errors.InvalidResourceId(resource_id)
 
     @staticmethod

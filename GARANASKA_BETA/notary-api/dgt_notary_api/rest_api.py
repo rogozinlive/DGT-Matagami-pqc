@@ -128,7 +128,7 @@ def parse_args(args):
     parser.add_argument(                         
         '-cb', '--crypto-back',                  
         type=str,                                
-        help='Specify a crypto back',            
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')                                               
 
     parser.add_argument('--opentsdb-url',

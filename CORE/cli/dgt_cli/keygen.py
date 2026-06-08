@@ -56,7 +56,7 @@ def add_keygen_parser(subparsers, parent_parser):
     parser.add_argument(                 
         '-cb', '--crypto_back',               
         type=str,                             
-        help='Specify a crypto back',         
+        help='Specify a crypto backend: bitcoin, openssl, pqc, hybrid-pqc',
         default='bitcoin')  
 
 
@@ -94,7 +94,11 @@ def do_keygen(args):
             raise CliException(
                 'files exist, rerun with --force to overwrite existing files')
 
-    create_new_key(priv_filename,pub_filename,quiet=args.quiet)
+    create_new_key(
+        priv_filename,
+        pub_filename,
+        quiet=args.quiet,
+        backend=args.crypto_back)
 
 def create_new_key(priv_filename,pub_filename,quiet=True,backend='bitcoin'):
 
@@ -162,7 +166,8 @@ def _read_signer(key_filename,backend='bitcoin'):
     try:
         private_key = context.from_hex(signing_key)
     except ParseError as e:
-        raise CliException(f'Unable to read /{crypto}/ key in file={filename}: {e}')
+        raise CliException(
+            f'Unable to read /{backend}/ key in file={filename}: {e}')
 
 
     crypto_factory = CryptoFactory(context)

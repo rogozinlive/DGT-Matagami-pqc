@@ -1,19 +1,72 @@
 2.5 DGT Cryptography
-++++++++++++++++++++++++++++
+++++++++++++++++++++
 
-The cryptographic subsystem of the platform is an encapsulated mechanism that provides the following functions: 
+The cryptographic subsystem of the platform is an encapsulated mechanism that
+provides the following functions:
 
- •	Generation of keys (private and public) using specified cryptography parameters
- •	Formation of electronic signatures of transactions on the client and voting nodes
- •	Creation and management of node certificates
- •	Computation of addresses and hashes to encode entries, as well as of policies and roles (including ZKP methods)
- •	Encryption of traffic and records
+ * Generation of private and public keys using specified cryptography
+   parameters.
+ * Formation of electronic signatures for transactions, batches, blocks, and
+   consensus messages.
+ * Creation and management of node certificates.
+ * Computation of addresses and hashes to encode entries, policies, and roles,
+   including ZKP-related methods.
+ * Encryption of traffic and records.
 
-When the DGT Network is deployed, an appropriate library must be specified that will be used for all networks and clients to ensure the required compatibility. The OpenSSL and bitcoin (secp256k1) libraries are currently supported. All signatures on the platform, including customer-signed transactions and packages, use the ECDSA secp 256k1 curve.  
+When the DGT Network is deployed, one crypto backend must be selected for all
+networks and clients to keep signatures compatible. The OpenSSL and bitcoin
+``secp256k1`` backends remain available for classic deployments. Classic
+signatures on the platform use the ECDSA secp256k1 curve.
 
-The data exchanged between nodes and between the services within the node (Validator, REST API, Transaction Processor) are also encrypted using ZMQ: with the help of CurveZMQ (a 256-bit ECC key with the elliptic Curve25519).
+The data exchanged between nodes and between the services within the node
+(Validator, REST API, Transaction Processor) can also be encrypted using ZMQ
+CurveZMQ, which is based on a 256-bit Curve25519 key.
 
-In the future, the following updates to the cryptography system will be used:  
+Post-Quantum Signing Backend
+============================
 
- •	The use of ZKP tools o the libzmix ursa library
- •	The use of libraries based on NTRU: a lattice-based cryptography to protect against quantum attacks (post-quantum cryptography) 
+The signing package contains two experimental post-quantum backends:
+
+ * ``pqc`` uses liboqs through the Python ``oqs`` module and defaults to NIST
+   FIPS 204 ``ML-DSA-65``. It also accepts ML-DSA-44, ML-DSA-87, SLH-DSA, and
+   Falcon/FN-DSA aliases when the linked liboqs build supports them.
+ * ``hybrid-pqc`` signs every message with both classic secp256k1 and ML-DSA.
+   Verification succeeds only when both signatures are valid. This is intended
+   as the migration mode while classical and post-quantum deployments coexist.
+
+The backend is selected with the existing crypto backend wiring:
+
+.. code-block:: console
+
+   dgt keygen my_key -cb pqc
+   dgtadm keygen -cb hybrid-pqc
+   CRYPTO_BACK=pqc dgt-validator
+
+The ``dgtadm node`` workflow generates ``validator.priv`` and
+``validator.pub`` for these backends. X.509 certificate generation is skipped
+for PQC keys because the current certificate transaction family assumes
+classic ECDSA material. A follow-up key-registry/xcert extension should store
+PQC node identities explicitly instead of forcing them into the existing PEM
+certificate path.
+
+Post-Quantum Channel Building Blocks
+====================================
+
+The signing package also exposes an ML-KEM helper for the secure communication
+channel design described in the PQC migration work.
+``PQCKeyEncapsulationContext`` supports ML-KEM-512, ML-KEM-768, and
+ML-KEM-1024 aliases, encapsulates a shared secret, and derives
+transcript-bound channel keys with HKDF-SHA3-256.
+
+CurveZMQ still provides the transport encryption used by the current validator
+network. Replacing it with a full hybrid X25519/ML-KEM plus AEAD message
+channel requires a protocol-level change in the networking handshake and should
+be a separate Pull Request. The new ML-KEM helper is the crypto substrate for
+that next transport PR.
+
+Future cryptography updates remain:
+
+ * The use of ZKP tools on the libzmix/ursa library.
+ * A validator networking channel that combines a classical ECDH/KEM component,
+   ML-KEM, transcript-bound KDF, and AEAD encryption for
+   harvest-now-decrypt-later resistance.
